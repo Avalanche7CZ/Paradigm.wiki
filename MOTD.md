@@ -22,4 +22,4 @@
 
 - **Subtitle Tag**
   - **Format:** `[subtitle=<subtitle text>]`
-  - **Functionality:**Display a subtitle
+  - **Functionality:** Display a subtitle
