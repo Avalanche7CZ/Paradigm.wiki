@@ -5,4 +5,9 @@
 - `/forgeannouncements bossbar <interval> <color> <message>`
 
 ## Permissionss
-- In curret version you need OP
+- command.forgeannouncements.actionbar                                            
+- command.forgeannouncements.bossbar                                         
+- command.forgeannouncements.broadcast                                          
+- command.forgeannouncements.title
+- forgeannouncements.mention.player
+- forgeannouncements.mention.everyone
