@@ -4,7 +4,7 @@
 - `/forgeannouncements actionbar <message>`
 - `/forgeannouncements bossbar <interval> <color> <message>`
 
-## Permissionss
+## Permissions
 - command.forgeannouncements.actionbar                                            
 - command.forgeannouncements.bossbar                                         
 - command.forgeannouncements.broadcast                                          
