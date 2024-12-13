@@ -1,17 +1,5 @@
-# Custom Commands Feature
-
 The **Custom Commands** feature allows you to create and manage custom commands for your Minecraft server. These commands can be triggered by players, and they can perform a variety of actions, such as sending messages, teleporting players, running server commands, and more.
 
-## Getting Started
-
-- [Command Structure](#command-structure)
-- [Action Types](#action-types)
-  - [Message](##message)
-  - [Teleport](#teleport)
-  - [Run Command](#run-command)
-  - [Run Console](#run-console)
-- [Permissions](#permissions)
-  
 ## Command Structure Example
 
 To create custom commands, you need to modify the mod's configuration files. Commands are defined in JSON format, and you can specify a variety of actions that should occur when the command is executed. You can have multiple JSON files inside the commands folder, and each file can contain different commands.
