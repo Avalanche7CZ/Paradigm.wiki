@@ -37,7 +37,7 @@ Custom commands can have multiple actions, each defining what happens when the c
 
 ### `message`
 
-The `message` action type sends one or more messages to the player who executed the command. The messages can contain placeholders like `[player]`, which will be replaced with the player's name.
+The `message` action type sends one or more messages to the player who executed the command. The messages can contain placeholders like `[player]`, which will be replaced with the player's name. Additionally, any **tags** supported by the MOTD system can also be used within the messages.
 
 ### `teleport`
 
