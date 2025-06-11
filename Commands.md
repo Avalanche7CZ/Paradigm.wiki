@@ -1,8 +1,8 @@
 ## Command usage (Same in all versions)
-- `/forgeannouncements broadcast <header_footer> <message>`
-- `/forgeannouncements title <title> - <subtitle>`
-- `/forgeannouncements actionbar <message>`
-- `/forgeannouncements bossbar <interval> <color> <message>`
+- `/paradigm broadcast <header_footer> <message>`
+- `/paradigm title <title> - <subtitle>`
+- `/paradigm actionbar <message>`
+- `/paradigm bossbar <interval> <color> <message>`
 - `/sc <text>` (Staff Chat)
 - `/sc toggle` (Enable/Disable Staff chat - with that you can directly type in the chat and not use ./sc....)
 ## GroupChat Commands
@@ -18,13 +18,13 @@
 - `/groupchat toggle` - Toggles group chat mode on or off.
 
 ## Permissions
-- command.forgeannouncements.actionbar                                            
-- command.forgeannouncements.bossbar                                         
-- command.forgeannouncements.broadcast                                          
-- command.forgeannouncements.title
-- forgeannouncements.mention.player
-- forgeannouncements.mention.everyone
-- forgeannouncements.staff
+- command.paradigm.actionbar                                            
+- command.paradigm.bossbar                                         
+- command.paradigm.broadcast                                          
+- command.paradigm.title
+- paradigm.mention.player
+- paradigm.mention.everyone
+- paradigm.staff
 
 Command /sc to write to the staff chat
 Command /sc toggle
