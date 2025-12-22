@@ -1,243 +1,650 @@
-# Custom Commands
+# Custom Commands Guide
 
-The **Custom Commands** feature allows you to create and manage custom commands for your Minecraft server. These commands can be triggered by players, and they can perform a variety of actions, such as sending messages, teleporting players, running server commands, and more.
+Learn how to create powerful custom commands with Paradigm's flexible command system.
 
-## Command Structure Example
+---
 
-To create custom commands, you need to modify the mod's configuration files. Commands are defined in JSON format, and you can specify a variety of actions that should occur when the command is executed. You can have multiple JSON files inside the commands folder, and each file can contain different commands.
+## 📋 Table of Contents
 
-1. Ensure that the **Custom Commands** feature is enabled in the mod's configuration file (`main.json`).
+- [Introduction](#introduction)
+- [Basic Command Structure](#basic-command-structure)
+- [Command Types](#command-types)
+- [Arguments](#arguments)
+- [Actions](#actions)
+- [Examples](#examples)
+- [Best Practices](#best-practices)
 
-2. Add custom commands to the configuration, specifying the command name, description, required permissions, and actions.
+---
 
-Each custom command has the following structure:
+## Introduction
+
+Paradigm allows you to create custom commands without writing any code! Define commands in `customcommands.json` with support for:
+
+- ✅ Multiple actions per command
+- ✅ Typed arguments (string, int, player)
+- ✅ Permission requirements
+- ✅ Cooldowns
+- ✅ Rich text formatting
+- ✅ Placeholders
+
+---
+
+## Basic Command Structure
+
+### Configuration File
+
+Custom commands are defined in `config/paradigm/customcommands.json`:
 
 ```json
-[
-  {
-    "name": "rules",
-    "description": "Displays the server rules.",
-    "permission": "server.rules",
-    "requirePermission": true,
-    "permissionErrorMessage": "&cYou do not have permission to execute this command.",
-    "actions": [
-      {
-        "type": "message",
-        "text": [
-          "&aWelcome to the server! Please follow these rules:",
-          "&a1. No griefing.",
-          "&a2. Be respectful to others.",
-          "&a3. No cheating."
-        ]
-      }
-    ]
-  }
-]
+{
+  "commands": [
+    {
+      "name": "heal",
+      "permission": "myserver.heal",
+      "permissionLevel": 2,
+      "cooldown": 30,
+      "description": "Heal yourself",
+      "arguments": [],
+      "actions": [
+        {
+          "type": "HEAL",
+          "target": "self"
+        },
+        {
+          "type": "MESSAGE",
+          "message": "<color:#00FF00>You have been healed!</color>"
+        }
+      ]
+    }
+  ]
+}
 ```
 
-## Advanced Command Properties
+---
 
-Beyond the basic structure, custom commands offer additional properties for more granular control:
+## Command Types
 
-* **`cooldown_seconds`**: An integer defining the cooldown period in seconds before a player can use the command again.
-
-* **`cooldown_message`**: A custom message displayed to the player if the command is on cooldown. Use `{remaining_time}` as a placeholder for the remaining seconds.
-
-* **`area_restriction`**: Defines a specific area where the command can be executed. This object contains:
-
-  * **`world`**: The name of the world where the restriction applies.
-
-  * **`corner1`**: A list of three integers `[x, y, z]` representing the first corner of the rectangular area.
-
-  * **`corner2`**: A list of three integers `[x, y, z]` representing the second corner of the rectangular area.
-
-  * **`restriction_message`**: A custom message displayed if the player is outside the restricted area.
-
-### Example with Advanced Properties
+### Simple Command (No Arguments)
 
 ```json
-[
-  {
-    "name": "warpnether",
-    "description": "Warps you to a specific location in the Nether.",
-    "permission": "customcommands.warp.nether",
-    "requirePermission": true,
-    "permissionErrorMessage": "&cYou are not allowed to warp to the Nether!",
-    "cooldown_seconds": 120,
-    "cooldown_message": "&cYou can warp to the Nether again in &e{remaining_time} &cseconds.",
-    "area_restriction": {
-      "world": "world",
-      "corner1": [-50, 60, -50],
-      "corner2": [50, 80, 50],
-      "restriction_message": "&cYou must be in the main world's spawn area to use this warp."
+{
+  "name": "spawn",
+  "permission": "myserver.spawn",
+  "permissionLevel": 0,
+  "cooldown": 0,
+  "actions": [
+    {
+      "type": "TELEPORT",
+      "x": 0,
+      "y": 64,
+      "z": 0
     },
-    "actions": [
-      {
-        "type": "message",
-        "text": [
-          "&aWarping you to the Nether outpost..."
-        ]
-      },
-      {
-        "type": "teleport",
-        "x": 100,
-        "y": 70,
-        "z": 150
-      }
-    ]
-  }
-]
+    {
+      "type": "MESSAGE",
+      "message": "<gradient:#FFD700:#FFFF00>Teleported to spawn!</gradient>"
+    }
+  ]
+}
 ```
 
-## Action Types
+**Usage:** `/spawn`
 
-Custom commands can have multiple actions, each defining what happens when the command is executed. Each action can be of a different type, allowing you to create more complex and versatile commands. Below is a list of supported action types and their descriptions:
+---
 
-### `message`
-
-The `message` action type sends one or more messages to the player who executed the command. The messages can contain placeholders like `{player}`, which will be replaced with the player's name. Additionally, any **tags** supported by the MOTD system can also be used within the messages.
-
-### `teleport`
-
-The `teleport` action type teleports the player to specific coordinates in the world. You must specify the `x`, `y`, and `z` coordinates where the player should be teleported.
-
-### `run_command` or `runcmd`
-
-The `run_command` (or `runcmd`) action type executes a list of commands as the player who invoked the custom command. This allows you to chain multiple commands together that will be run in sequence.
-
-### `run_console`
-
-The `run_console` action type executes a list of commands on the server's console. This is useful for server-side actions that do not require player interaction, and the commands will be executed as if they were run directly in the console.
-
-### `conditional`
-
-The `conditional` action type allows you to define actions that are executed only if a set of conditions are met. This action type includes:
-
-* **`conditions`**: A list of conditions that must all be true for the `on_success` actions to be executed.
-
-* **`on_success`**: A list of actions to execute if all `conditions` are met.
-
-* **`on_failure`**: A list of actions to execute if any `condition` is not met.
-
-#### Condition Types
-
-Conditions within the `conditional` action allow for dynamic command execution based on various checks:
-
-* **`has_permission`**: Checks if the player has a specified permission. The `value` field should be the permission string (e.g., `"myplugin.admin"`).
-
-* **`has_item`**: Checks if the player has a specific item in their inventory.
-
-  * **`value`**: The item's ID (e.g., `"minecraft:diamond"`).
-
-  * **`item_amount`**: (Optional) The minimum amount of the item the player must have. Defaults to 1.
-
-* **`is_op`**: Checks if the player is an operator (OP).
-
-  * **`value`**: (Optional) An integer representing the required OP level. Defaults to 2 if not specified.
-
-* **`negate`**: A boolean (true/false) that inverts the result of the condition. If `true`, the condition passes if the original check fails, and fails if the original check passes.
-
-### Example with Conditional Action
+### Command with Arguments
 
 ```json
-[
-  {
-    "name": "claimbonus",
-    "description": "Allows players to claim a daily bonus if they haven't already.",
-    "actions": [
-      {
-        "type": "conditional",
-        "conditions": [
-          {
-            "type": "has_permission",
-            "value": "customcommands.claimed_daily_bonus",
-            "negate": true
-          }
-        ],
-        "on_success": [
-          {
-            "type": "run_console",
-            "commands": [
-              "give {player} minecraft:gold_ingot 10",
-              "eco give {player} 500"
-            ]
-          },
-          {
-            "type": "message",
-            "text": [
-              "&aYou have claimed your daily bonus of 10 gold ingots and $500!"
-            ]
-          }
-        ],
-        "on_failure": [
-          {
-            "type": "message",
-            "text": [
-              "&cYou have already claimed your daily bonus. Come back tomorrow!"
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "craftdiamond",
-    "description": "Allows players to craft a diamond if they have enough iron and coal.",
-    "actions": [
-      {
-        "type": "conditional",
-        "conditions": [
-          {
-            "type": "has_item",
-            "value": "minecraft:iron_ingot",
-            "item_amount": 9
-          },
-          {
-            "type": "has_item",
-            "value": "minecraft:coal",
-            "item_amount": 4
-          }
-        ],
-        "on_success": [
-          {
-            "type": "run_console",
-            "commands": [
-              "clear {player} minecraft:iron_ingot 9",
-              "clear {player} minecraft:coal 4",
-              "give {player} minecraft:diamond 1"
-            ]
-          },
-          {
-            "type": "message",
-            "text": [
-              "&aYou have successfully crafted a diamond!"
-            ]
-          }
-        ],
-        "on_failure": [
-          {
-            "type": "message",
-            "text": [
-              "&cYou need 9 iron ingots and 4 coal to craft a diamond."
-            ]
-          }
-        ]
-      }
-    ]
-  }
-]
+{
+  "name": "givemoney",
+  "permission": "myserver.givemoney",
+  "permissionLevel": 2,
+  "arguments": [
+    {
+      "name": "player",
+      "type": "player",
+      "required": true
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "MESSAGE",
+      "message": "<color:#FFD700>Gave {amount} coins to {player}!</color>"
+    }
+  ]
+}
 ```
 
-## Permissions
+**Usage:** `/givemoney Avalanche7CZ 1000`
 
-Custom permissions allow you to control who can execute specific custom commands. Each custom command can be configured with its own permission requirements.
+---
 
-1.  **Permission Check**: When a player tries to run a custom command, the system checks if the player has the required permission.
+## Arguments
 
-2.  **Configurable Permissions**: Each command can have a custom permission associated with it. If a command requires a permission, only players who have that permission can execute it.
+### Argument Types
 
-3.  **Permission Error Message**: If a player lacks the required permission, a customizable error message is shown to inform them they do not have access to the command.
+| Type | Description | Example |
+|------|-------------|---------|
+| `string` | Any text | `Hello World` |
+| `int` | Integer number | `42` |
+| `player` | Player name | `Avalanche7CZ` |
 
-### Default Behavior:
+### Argument Properties
 
-If no specific permission is set for a command, it can be executed by any player. For commands requiring permissions, you must configure them in the command configuration file.
+```json
+{
+  "name": "target",           // Argument name (used in placeholders)
+  "type": "player",           // Argument type
+  "required": true            // Is argument required?
+}
+```
+
+### Optional Arguments
+
+```json
+{
+  "name": "reason",
+  "type": "string",
+  "required": false
+}
+```
+
+**Usage:**
+```
+/kick Player123          (no reason)
+/kick Player123 Griefing (with reason)
+```
+
+---
+
+## Actions
+
+### Available Action Types
+
+#### MESSAGE
+Send a message to the command executor.
+
+```json
+{
+  "type": "MESSAGE",
+  "message": "<color:#00FF00>Welcome to the server!</color>"
+}
+```
+
+**Supports:**
+- Placeholders: `{player_name}`, `{arg_name}`
+- Full message parser formatting
+- RGB colors and gradients
+
+---
+
+#### BROADCAST
+Send a message to all online players.
+
+```json
+{
+  "type": "BROADCAST",
+  "message": "<gradient:#FF0000:#00FF00>{player_name} won the lottery!</gradient>"
+}
+```
+
+---
+
+#### COMMAND
+Execute another command (as server or player).
+
+```json
+{
+  "type": "COMMAND",
+  "command": "give {player} diamond 64",
+  "asPlayer": false
+}
+```
+
+**Properties:**
+- `command` - Command to execute (without `/`)
+- `asPlayer` - Execute as player (true) or server (false)
+
+---
+
+#### TELEPORT
+Teleport player to coordinates.
+
+```json
+{
+  "type": "TELEPORT",
+  "x": 100,
+  "y": 64,
+  "z": -200
+}
+```
+
+**Properties:**
+- `x`, `y`, `z` - Coordinates
+- Target is always the command executor
+
+---
+
+#### HEAL
+Restore player's health.
+
+```json
+{
+  "type": "HEAL",
+  "target": "self"
+}
+```
+
+**Targets:**
+- `self` - Heal command executor
+- `{arg_player}` - Heal argument player
+
+---
+
+#### SOUND
+Play a sound to the player.
+
+```json
+{
+  "type": "SOUND",
+  "sound": "minecraft:entity.experience_orb.pickup",
+  "volume": 1.0,
+  "pitch": 1.0
+}
+```
+
+---
+
+### Multiple Actions
+
+Commands can have multiple actions that execute in order:
+
+```json
+{
+  "name": "kit",
+  "actions": [
+    {
+      "type": "COMMAND",
+      "command": "give {player_name} diamond_sword 1",
+      "asPlayer": false
+    },
+    {
+      "type": "COMMAND",
+      "command": "give {player_name} golden_apple 16",
+      "asPlayer": false
+    },
+    {
+      "type": "HEAL",
+      "target": "self"
+    },
+    {
+      "type": "SOUND",
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "type": "MESSAGE",
+      "message": "<color:#FFD700>Starter kit received!</color>"
+    }
+  ]
+}
+```
+
+---
+
+## Examples
+
+### Example 1: Simple Heal Command
+
+```json
+{
+  "name": "heal",
+  "permission": "myserver.heal",
+  "permissionLevel": 0,
+  "cooldown": 60,
+  "description": "Heal yourself",
+  "arguments": [],
+  "actions": [
+    {
+      "type": "HEAL",
+      "target": "self"
+    },
+    {
+      "type": "MESSAGE",
+      "message": "<color:#00FF00>✓</color> You have been healed! <color:#AAAAAA>(60s cooldown)</color>"
+    },
+    {
+      "type": "SOUND",
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 0.5,
+      "pitch": 1.2
+    }
+  ]
+}
+```
+
+---
+
+### Example 2: Spawn Command with Coordinates
+
+```json
+{
+  "name": "spawn",
+  "permission": "",
+  "permissionLevel": 0,
+  "cooldown": 10,
+  "description": "Teleport to spawn",
+  "arguments": [],
+  "actions": [
+    {
+      "type": "MESSAGE",
+      "message": "<gradient:#00FFFF:#0000FF>Teleporting to spawn...</gradient>"
+    },
+    {
+      "type": "TELEPORT",
+      "x": 0,
+      "y": 64,
+      "z": 0
+    },
+    {
+      "type": "SOUND",
+      "sound": "minecraft:entity.enderman.teleport",
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  ]
+}
+```
+
+---
+
+### Example 3: Admin Broadcast
+
+```json
+{
+  "name": "announce",
+  "permission": "myserver.announce",
+  "permissionLevel": 2,
+  "cooldown": 0,
+  "description": "Make server announcement",
+  "arguments": [
+    {
+      "name": "message",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "BROADCAST",
+      "message": "<bold><color:#FFD700>[Announcement]</color></bold> <color:#FFFFFF>{message}</color>"
+    }
+  ]
+}
+```
+
+**Usage:** `/announce Server maintenance in 10 minutes!`
+
+---
+
+### Example 4: Give Money Command
+
+```json
+{
+  "name": "givemoney",
+  "permission": "myserver.economy.admin",
+  "permissionLevel": 2,
+  "cooldown": 0,
+  "description": "Give money to a player",
+  "arguments": [
+    {
+      "name": "target",
+      "type": "player",
+      "required": true
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "COMMAND",
+      "command": "eco give {target} {amount}",
+      "asPlayer": false
+    },
+    {
+      "type": "MESSAGE",
+      "message": "<color:#00FF00>✓</color> Gave <color:#FFD700>${amount}</color> to <color:#00FFFF>{target}</color>"
+    },
+    {
+      "type": "BROADCAST",
+      "message": "<color:#00FFFF>{target}</color> received <color:#FFD700>${amount}</color> from an admin!"
+    }
+  ]
+}
+```
+
+**Usage:** `/givemoney Avalanche7CZ 5000`
+
+---
+
+### Example 5: Starter Kit
+
+```json
+{
+  "name": "starterkit",
+  "permission": "myserver.kit.starter",
+  "permissionLevel": 0,
+  "cooldown": 86400,
+  "description": "Get starter kit (once per day)",
+  "arguments": [],
+  "actions": [
+    {
+      "type": "COMMAND",
+      "command": "give {player_name} diamond_sword 1",
+      "asPlayer": false
+    },
+    {
+      "type": "COMMAND",
+      "command": "give {player_name} diamond_pickaxe 1",
+      "asPlayer": false
+    },
+    {
+      "type": "COMMAND",
+      "command": "give {player_name} golden_apple 8",
+      "asPlayer": false
+    },
+    {
+      "type": "COMMAND",
+      "command": "give {player_name} cooked_beef 64",
+      "asPlayer": false
+    },
+    {
+      "type": "HEAL",
+      "target": "self"
+    },
+    {
+      "type": "SOUND",
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "type": "MESSAGE",
+      "message": "<gradient:#FFD700:#FFFF00>★ Starter Kit Received! ★</gradient>"
+    },
+    {
+      "type": "MESSAGE",
+      "message": "<color:#AAAAAA>You can use this again in 24 hours.</color>"
+    }
+  ]
+}
+```
+
+---
+
+## Best Practices
+
+### 1. **Use Descriptive Names**
+```json
+✅ "name": "heal"
+✅ "name": "givekit"
+❌ "name": "cmd1"
+❌ "name": "test"
+```
+
+---
+
+### 2. **Set Appropriate Cooldowns**
+```json
+{
+  "name": "heal",
+  "cooldown": 60      // 60 seconds = 1 minute
+}
+
+{
+  "name": "daily_reward",
+  "cooldown": 86400   // 86400 seconds = 24 hours
+}
+```
+
+---
+
+### 3. **Use Permissions Wisely**
+```json
+// Public command - anyone can use
+{
+  "permission": "",
+  "permissionLevel": 0
+}
+
+// Moderator command
+{
+  "permission": "myserver.mod",
+  "permissionLevel": 2
+}
+
+// Admin command
+{
+  "permission": "myserver.admin",
+  "permissionLevel": 3
+}
+```
+
+---
+
+### 4. **Provide Feedback**
+Always include a MESSAGE action to confirm the command executed:
+
+```json
+{
+  "actions": [
+    {
+      "type": "HEAL",
+      "target": "self"
+    },
+    {
+      "type": "MESSAGE",
+      "message": "<color:#00FF00>✓ You have been healed!</color>"
+    }
+  ]
+}
+```
+
+---
+
+### 5. **Use RGB Colors**
+Take advantage of RGB colors for beautiful messages:
+
+```json
+{
+  "message": "<gradient:#FF0000:#00FF00>This is a gradient!</gradient>"
+}
+
+{
+  "message": "<color:#FFD700>Gold colored text</color>"
+}
+
+{
+  "message": "<rainbow>Rainbow effect!</rainbow>"
+}
+```
+
+---
+
+### 6. **Validate Arguments**
+Use typed arguments to prevent errors:
+
+```json
+{
+  "arguments": [
+    {
+      "name": "amount",
+      "type": "int",        // Only accepts integers
+      "required": true
+    }
+  ]
+}
+```
+
+---
+
+## Reloading Commands
+
+After editing `customcommands.json`, reload without restart:
+
+```
+/customcommandsreload
+```
+
+Or reload all configs:
+
+```
+/paradigm reload
+```
+
+---
+
+## Troubleshooting
+
+### Command Not Working?
+
+1. **Check JSON syntax** - Use a JSON validator
+2. **Reload commands** - `/customcommandsreload`
+3. **Check permissions** - Ensure player has required permission
+4. **Check cooldown** - Wait for cooldown to expire
+5. **Check logs** - Look for errors in server console
+
+### Common Errors
+
+**Invalid JSON:**
+```
+Error: Unexpected token in JSON at position X
+```
+→ Check for missing commas, brackets, or quotes
+
+**Unknown action type:**
+```
+Error: Unknown action type: XYZ
+```
+→ Use valid action types: MESSAGE, BROADCAST, COMMAND, TELEPORT, HEAL, SOUND
+
+---
+
+## See Also
+
+- [Commands and Permissions](Commands-and-Permissions.md) - All available commands
+- [Message Parser](Message-Parser.md) - Formatting syntax
+- [Configuration](Configuration.md) - Main configuration
+
+---
+
+**Need help?** Join our [Discord](https://discord.com/invite/qZDcQdEFqQ)
+
