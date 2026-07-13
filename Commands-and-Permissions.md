@@ -1,516 +1,162 @@
 # Commands and Permissions
 
-Complete reference for all Paradigm commands and their required permissions.
+Paradigm registers commands through one command catalog. A command toggle controls both registration and conflicting-root ownership: an enabled Paradigm command may own its root, while a disabled command leaves that root available to vanilla or another mod.
 
----
+## Main command families
 
-## 📋 Table of Contents
+### Navigation and utility
 
-- [Main Commands](#main-commands)
-- [Restart Commands](#restart-commands)
-- [Group Chat Commands](#group-chat-commands)
-- [Staff Chat Commands](#staff-chat-commands)
-- [Custom Commands](#custom-commands)
-- [Mention Command](#mention-command)
-- [Permission Nodes](#permission-nodes)
-
----
-
-## Main Commands
-
-### `/paradigm reload`
-**Permission:** OP Level 2 (or `paradigm.admin.reload`)
-
-Reload all Paradigm configuration files without restarting the server.
-
-**Usage:**
-```
-/paradigm reload
+```text
+/sethome /home /delhome /homes /back
+/spawn /setspawn
+/warp /warps /setwarp /delwarp /warpinfo
+/tpa /tpahere /tpaccept /tpdeny /tpcancel
+/seen /ignore /unignore
+/gamemode /gmc /creative /gms /survival /gma /adventure /gmsp /spectator
+/fly /clearinv /ci /speed /feed /heal
+/day /night /sun /rain /thunder
 ```
 
-**What gets reloaded:**
-- Main configuration (`main.json`)
-- Announcements (`announcements.json`)
-- MOTD (`motd.json`)
-- Chat (`chat.json`)
-- Mentions (`mentions.json`)
-- Restart (`restart.json`)
-- Custom commands (`customcommands.json`)
-- Language files
+### Chat and social
 
----
-
-### `/paradigm broadcast <message>`
-**Permission:** OP Level 2
-
-Manually send a broadcast message to all players.
-
-**Usage:**
-```
-/paradigm broadcast <message>
+```text
+/msg /tell /w /whisper
+/reply /r
+/sc
+/groupchat
+/mention
+/socialspy
 ```
 
-**Example:**
-```
-/paradigm broadcast <color:#FFD700>Server maintenance in 10 minutes!</color>
-```
+### Moderation
 
----
-
-### `/paradigm actionbar <message>`
-**Permission:** OP Level 2
-
-Send a message to all players' action bar.
-
-**Usage:**
-```
-/paradigm actionbar <message>
+```text
+/kick
+/ban /tempban /unban /pardon
+/ipban /tempipban /unipban
+/mute /tempmute /unmute
+/warn
+/setjail /jail /unjail
+/history
+/paradigm punishment info <id>
+/paradigm punishment revoke <id> [reason]
+/paradigm punishment history <player>
 ```
 
-**Example:**
-```
-/paradigm actionbar <gradient:#FF0000:#00FF00>Welcome to the server!</gradient>
-```
+### Admin utilities
 
----
-
-### `/paradigm title <title> || <subtitle>`
-**Permission:** OP Level 2
-
-Display a title and subtitle to all players.
-
-**Usage:**
-```
-/paradigm title <title> || <subtitle>
+```text
+/vanish /god
+/invsee /endersee
+/repair /enchant
+/sudo /near /whois /top /jump
 ```
 
-**Example:**
-```
-/paradigm title <color:#FFD700>Important! || <color:#AAAAAA>Read the rules
-```
-
----
-
-### `/paradigm bossbar <interval> <color> <message>`
-**Permission:** OP Level 2
-
-Show a boss bar message to all players.
-
-**Usage:**
-```
-/paradigm bossbar <interval> <color> <message>
-```
-
-**Colors:** `BLUE`, `GREEN`, `PINK`, `PURPLE`, `RED`, `WHITE`, `YELLOW`
-
-**Example:**
-```
-/paradigm bossbar 10 PURPLE <color:#FF00FF>Event starting soon!
-```
-
----
-
-### `/paradigm editor`
-**Permission:** OP Level 2
-
-Manage web editor access and apply config changes.
-
-**Usage:**
-```
-/paradigm editor                    - Get editor URL
-/paradigm editor trust <player>     - Trust player for editor
-/paradigm editor untrust <player>   - Untrust player
-/paradigm editor trusted            - List trusted players
-/paradigm apply <sessionId>         - Apply config changes
-```
-
----
-
-## Restart Commands
-
-### `/restart now`
-**Permission:** `paradigm.restart.manage` (OP Level 2)
-
-Immediately restart the server.
-
-**Usage:**
-```
-/restart now
-```
-
-**Features:**
-- Bypasses scheduled restart
-- Shows countdown to all players
-- Kicks players with custom message
-- Server must auto-restart (use systemd or script)
-
----
-
-### `/restart cancel`
-**Permission:** `paradigm.restart.manage` (OP Level 2)
-
-Cancel a scheduled restart.
-
-**Usage:**
-```
-/restart cancel
-```
-
----
-
-## Group Chat Commands
-
-### `/groupchat create <name>`
-**Permission:** `paradigm.groupchat.create`
-
-Create a new group chat.
-
-**Usage:**
-```
-/groupchat create <name>
-```
-
-**Example:**
-```
-/groupchat create TeamAwesome
-```
-
----
-
-### `/groupchat delete`
-**Permission:** `paradigm.groupchat.delete` (Owner only)
-
-Delete your group.
-
-**Usage:**
-```
-/groupchat delete
-```
-
----
-
-### `/groupchat invite <player>`
-**Permission:** `paradigm.groupchat.invite` (Owner only)
-
-Invite a player to your group.
-
-**Usage:**
-```
-/groupchat invite <player>
-```
-
----
-
-### `/groupchat join <group>`
-**Permission:** `paradigm.groupchat.join`
-
-Join a group (via invite or request).
-
-**Usage:**
-```
-/groupchat join <group>
-```
-
----
-
-### `/groupchat list`
-**Permission:** `paradigm.groupchat.list`
-
-List all available groups.
-
-**Usage:**
-```
-/groupchat list
-```
-
----
-
-### `/groupchat info <group>`
-**Permission:** `paradigm.groupchat.info`
-
-View group information.
-
-**Usage:**
-```
-/groupchat info <group>
-```
-
----
-
-### `/groupchat leave`
-**Permission:** `paradigm.groupchat.leave`
-
-Leave your current group.
-
-**Usage:**
-```
-/groupchat leave
-```
-
----
-
-### `/groupchat toggle`
-**Permission:** `paradigm.groupchat.toggle`
-
-Toggle group chat mode (all messages go to group).
-
-**Usage:**
-```
-/groupchat toggle
-```
-
----
-
-### `/groupchat send <message>`
-**Permission:** `paradigm.groupchat.send`
-
-Send a message to your group (when toggle is off).
-
-**Usage:**
-```
-/groupchat send <message>
-```
-
----
-
-### `/groupchat kick <player>`
-**Permission:** `paradigm.groupchat.kick` (Owner only)
-
-Kick a member from your group.
-
-**Usage:**
-```
-/groupchat kick <player>
-```
-
----
-
-### `/groupchat accept <group>`
-**Permission:** `paradigm.groupchat.accept`
-
-Accept a group invite.
-
-**Usage:**
-```
-/groupchat accept <group>
-```
-
----
-
-### `/groupchat deny <group>`
-**Permission:** `paradigm.groupchat.deny`
-
-Deny a group invite.
-
-**Usage:**
-```
-/groupchat deny <group>
-```
-
----
-
-### `/groupchat acceptreq <player>`
-**Permission:** `paradigm.groupchat.accept` (Owner only)
-
-Accept a join request.
-
-**Usage:**
-```
-/groupchat acceptreq <player>
-```
-
----
-
-### `/groupchat denyreq <player>`
-**Permission:** `paradigm.groupchat.deny` (Owner only)
-
-Deny a join request.
-
-**Usage:**
-```
-/groupchat denyreq <player>
-```
-
----
-
-### `/groupchat requests`
-**Permission:** `paradigm.groupchat.requests` (Owner only)
-
-List pending join requests.
-
-**Usage:**
-```
-/groupchat requests
-```
-
----
-
-## Staff Chat Commands
-
-### `/sc [message]`
-**Permission:** `paradigm.staffchat.use`
-
-Send message to staff chat or toggle staff chat mode.
-
-**Usage:**
-```
-/sc                    - Get staff chat status
-/sc <message>          - Send to staff chat
-/sc toggle             - Toggle staff chat mode
-```
-
-**Example:**
-```
-/sc Player X is griefing at spawn
-/sc toggle
-```
-
----
-
-## Custom Commands
-
-### `/customcommandsreload`
-**Permission:** OP Level 2
-
-Reload custom commands from configuration.
-
-**Usage:**
-```
+### Paradigm administration
+
+```text
+/paradigm help
+/paradigm reload [config]
+/paradigm command list|search|status|enable|disable|reload
+/paradigm storage status|test|migrate ...
+/paradigm dashboard open|status|start|stop|reload|token
+/paradigm audit recent|player <name>|type <type>
+/paradigm perms
+/paradigm permission check|explain|nodes|migrate ...
+/paradigm group ...
 /customcommandsreload
+/editor
 ```
 
-**Note:** Custom commands are defined in `customcommands.json` and automatically registered.
+Exact argument completion depends on the loader's command builder and the target command. Use `/paradigm help` in-game for the registered tree.
 
----
+## Command toggles
 
-## Mention Command
+Command state is persisted in `config/paradigm/commands.json`. High-level module switches live in `config/paradigm/main.json`, including:
 
-### `/mention <message>`
-**Permission:** Default (all players)
+- `homeCommandsEnable`
+- `tpaCommandsEnable`
+- `warpCommandsEnable`
+- `spawnCommandsEnable`
+- `moderationCommandsEnable`
+- `adminUtilityCommandsEnable`
+- `gamemodeCommandsEnable`
+- `flyCommandEnable`
+- `clearInventoryCommandEnable`
+- `timeWeatherCommandsEnable`
+- `speedCommandEnable`
+- `feedCommandEnable`
+- `healCommandEnable`
 
-Mention players in chat with `@playername` or `@everyone`.
+Disable a command through `/paradigm command disable <id>` or the dashboard Command Settings page. The root is then released; Paradigm does not reserve or remove a replacement command while disabled.
 
-**Usage:**
-```
-/mention <message>
-```
+`forceCommandPriorityEnable` controls whether enabled Paradigm roots are allowed to override conflicting roots. It does not turn disabled commands back on.
 
-**Features:**
-- Use `@playername` to mention specific players
-- Use `@everyone` to mention all online players (requires permission)
-- Mentioned players get notification sound
-- Respects cooldowns
+## Permission fallback order
 
-**Examples:**
-```
-@Avalanche7CZ come to spawn
-@everyone Server event starting!
-```
+For an online player, a normal permission check uses the following sources:
 
-**Permissions:**
-- `paradigm.mention.everyone` - Use @everyone mention
-- `paradigm.mention.bypass` - Bypass mention cooldown
+1. LuckPerms cached metadata when a defined result exists.
+2. Paradigm's internal cache/API when `internalPermissionsEnable` is enabled.
+3. The platform/vanilla operator fallback for commands that define one.
 
----
+If internal permissions are disabled, Paradigm skips its internal groups and continues with the external/platform path. Permission checks do not query SQL on demand.
 
-## Permission Nodes
+## Permission administration
 
-### Admin Permissions
+When internal permissions are enabled:
 
-| Permission | Description | Default |
-|-----------|-------------|---------|
-| `paradigm.admin.reload` | Use `/paradigm reload` | OP 2 |
-| `paradigm.admin.broadcast` | Use broadcast commands | OP 2 |
-| `paradigm.admin.editor` | Access web editor | OP 2 |
-
----
-
-### Restart Permissions
-
-| Permission | Description | Default |
-|-----------|-------------|---------|
-| `paradigm.restart.manage` | Use `/restart` commands | OP 2 |
-
----
-
-### Group Chat Permissions
-
-| Permission | Description | Default |
-|-----------|-------------|---------|
-| `paradigm.groupchat.create` | Create groups | All players |
-| `paradigm.groupchat.delete` | Delete own group | All players |
-| `paradigm.groupchat.invite` | Invite players | All players |
-| `paradigm.groupchat.join` | Join groups | All players |
-| `paradigm.groupchat.leave` | Leave group | All players |
-| `paradigm.groupchat.toggle` | Toggle group mode | All players |
-| `paradigm.groupchat.send` | Send to group | All players |
-| `paradigm.groupchat.kick` | Kick members | All players |
-| `paradigm.groupchat.accept` | Accept invites/requests | All players |
-| `paradigm.groupchat.deny` | Deny invites/requests | All players |
-| `paradigm.groupchat.list` | List groups | All players |
-| `paradigm.groupchat.info` | View group info | All players |
-| `paradigm.groupchat.requests` | View join requests | All players |
-
----
-
-### Staff Chat Permissions
-
-| Permission | Description | Default |
-|-----------|-------------|---------|
-| `paradigm.staffchat.use` | Use staff chat | Staff/Moderators |
-
----
-
-### Mention Permissions
-
-| Permission | Description | Default |
-|-----------|-------------|---------|
-| `paradigm.mention.everyone` | Use @everyone | OP 2 |
-| `paradigm.mention.bypass` | Bypass cooldown | OP |
-
----
-
-## Permission Examples
-
-### LuckPerms Setup
-
-**Grant admin permissions:**
-```
-/lp user Avalanche7CZ permission set paradigm.admin.reload
-/lp user Avalanche7CZ permission set paradigm.restart.manage
+```text
+/paradigm perms
+/paradigm group list
+/paradigm group add <group>
+/paradigm group remove <group>
+/paradigm group info <group>
+/paradigm group parent add <group> <parent>
+/paradigm group parent remove <group> <parent>
+/paradigm group perm add <group> <node> [flags]
+/paradigm group perm deny <group> <node> [flags]
+/paradigm group perm remove <group> <node> [flags]
+/paradigm group perm remove-id <group> <assignment-id>
+/paradigm group user add <player> <group> [flags]
+/paradigm group user remove <player> <group> [flags]
+/paradigm group user perm add <player> <node> [flags]
+/paradigm group user perm deny <player> <node> [flags]
+/paradigm group user perm remove <player> <node> [flags]
+/paradigm group user perm remove-id <player> <assignment-id>
 ```
 
-**Create staff group:**
+Permission mutations support repeatable context flags and expiry:
+
+```text
+--context server=current
+--context server=<server-id>
+--context network=current
+--context network=<network-id>
+--context world=<world-id>
+--context dimension=<dimension-id>
+--expires 30d
+--permanent
 ```
-/lp creategroup staff
-/lp group staff permission set paradigm.staffchat.use
-/lp group staff permission set paradigm.mention.everyone
-/lp user Avalanche7CZ parent add staff
+
+No flags means a global permanent assignment. Group parents are intentionally global and permanent; context/expiry flags are not supported for parent relationships.
+
+Assignments have stable IDs. Removing a node without a context targets only the global assignment. If a node/context match is ambiguous, Paradigm refuses to delete silently and shows IDs for exact removal.
+
+## External command permissions
+
+With `externalCommandPermissionsEnable=true`, Paradigm discovers command permission nodes from Minecraft and supported mod/loader APIs. Nodes are stored in `config/paradigm/discovered_permissions.json`.
+
+`externalCommandPermissionMode` defaults to `deny_only`: explicit denies block a command while existing behavior remains allowed. `strict` requires an explicit allow or operator fallback.
+
+## Configuration files
+
+```text
+config/paradigm/main.json
+config/paradigm/commands.json
+config/paradigm/cooldowns.json
+config/paradigm/permissions.json
+config/paradigm/discovered_permissions.json
 ```
 
-**Grant all group chat permissions to default group:**
-```
-/lp group default permission set paradigm.groupchat.*
-```
-
----
-
-## Notes
-
-- **OP Level 2:** Required for most admin commands
-- **Auto-Registration:** Custom commands are automatically registered from config
-- **Cooldowns:** Configurable per feature (mentions, group invites, etc.)
-- **Bypass Permissions:** Most features have `.bypass` permission for cooldowns
-
----
-
-## See Also
-
-- [Custom Commands Guide](Custom-Commands-Guide.md) - Create your own commands
-- [Message Parser](Message-Parser.md) - Formatting, colors, and tags
-- [Configuration](Configuration.md) - Configure all features
-
----
-
-**Need help?** Join our [Discord](https://discord.com/invite/qZDcQdEFqQ)
-
+Use the dashboard or reload commands where possible so validation, cache refresh, root ownership, and audit behavior remain consistent.
